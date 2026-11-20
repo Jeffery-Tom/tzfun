@@ -61,6 +61,9 @@ benchmark/jmeter.log
 benchmark/order-report/content/
 benchmark/order-report/index.html
 benchmark/order-report/sbadmin2-1.0.7/
+benchmark/order-tokens.csv
+benchmark/order-concurrent-report/
+benchmark/order-concurrent-result.jtl
 
 # JVM 崩溃日志
 hs_err_pid*.log
