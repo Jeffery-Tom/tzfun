@@ -4,8 +4,10 @@ import com.tzfun.common.Result;
 import com.tzfun.order.dto.OrderDTO;
 import com.tzfun.order.entity.Order;
 import com.tzfun.order.service.OrderService;
+import java.util.List;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +23,12 @@ public class OrderController {
 
     @Resource
     private OrderService orderService;
+
+    /** 我的订单列表。 */
+    @GetMapping("/list")
+    public Result<List<Order>> list() {
+        return Result.success(orderService.listMine());
+    }
 
     /** 下单。 */
     @PostMapping

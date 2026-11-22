@@ -1,5 +1,9 @@
 import request from '../request'
 
+export function orderList() {
+  return request.get('/order-service/order/list')
+}
+
 export function createOrder(data) {
   return request.post('/order-service/order', data)
 }

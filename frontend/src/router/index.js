@@ -11,6 +11,7 @@ const routes = [
       { path: 'home', name: 'home', component: () => import('../views/home/Home.vue'), meta: { title: '首页' } },
       { path: 'car', name: 'car', component: () => import('../views/car/CarList.vue'), meta: { title: '选车' } },
       { path: 'order/create', name: 'orderCreate', component: () => import('../views/order/OrderCreate.vue'), meta: { title: '确认订单' } },
+      { path: 'order/list', name: 'orderList', component: () => import('../views/order/OrderList.vue'), meta: { title: '我的订单' } },
       { path: 'pay', name: 'pay', component: () => import('../views/pay/Pay.vue'), meta: { title: '订单支付' } },
       { path: 'user-center', name: 'userCenter', component: () => import('../views/user/UserCenter.vue'), meta: { title: '个人中心' } },
       // 其余页面（选车/订单/支付/优惠券/管理端）随模块补充

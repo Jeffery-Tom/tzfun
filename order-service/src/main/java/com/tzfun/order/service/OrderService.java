@@ -180,6 +180,11 @@ public class OrderService {
         return orderMapper.selectById(orderId);
     }
 
+    /** 我的订单列表（按创建时间倒序）。 */
+    public List<Order> listMine() {
+        return orderMapper.selectByUserId(UserContext.getUserId());
+    }
+
     /** 支付回调确认（供 payment-service Feign 用，无登录态）：金额比对 + 状态流转 + 用券回写折扣。
      *  状态流转与本地消息表同库同事务：要么都成要么都失败，事件由 OutboxRelay 异步中继到 MQ。 */
     @Transactional

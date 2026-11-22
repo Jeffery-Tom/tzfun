@@ -59,7 +59,7 @@ async function pay() {
     })
     if (result === 'SUCCESS') {
       ElMessage.success('支付成功')
-      router.push('/home')
+      router.push('/order/list')
     } else {
       ElMessage.error('支付失败，请重试')
     }

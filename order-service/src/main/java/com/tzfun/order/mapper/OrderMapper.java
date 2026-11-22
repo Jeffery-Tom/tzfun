@@ -24,6 +24,10 @@ public interface OrderMapper {
     @Select("SELECT * FROM orders WHERE id = #{id}")
     Order selectById(Long id);
 
+    /** 我的订单列表（按创建时间倒序）。 */
+    @Select("SELECT * FROM orders WHERE user_id = #{userId} ORDER BY create_time DESC, id DESC")
+    List<Order> selectByUserId(Long userId);
+
     /** 同用户同车型、时间窗重叠的进行中订单（防重复下单，配合分布式锁串行判断）。 */
     @Select("SELECT * FROM orders WHERE user_id = #{userId} AND car_type_id = #{carTypeId} " +
             "AND status IN ('PENDING','CONFIRMED','IN_USE') " +
