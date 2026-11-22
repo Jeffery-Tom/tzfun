@@ -4,6 +4,7 @@
       <div class="logo" @click="router.push('/home')">TzFun 租车平台</div>
       <el-menu mode="horizontal" :default-active="activePath" router class="menu" :ellipsis="false">
         <el-menu-item index="/home">首页</el-menu-item>
+        <el-menu-item index="/car">选车</el-menu-item>
       </el-menu>
       <el-dropdown v-if="userStore.isLogin" @command="onCommand">
         <span class="user">
