@@ -3,6 +3,7 @@ package com.tzfun.user.service;
 import com.tzfun.common.CustomException;
 import com.tzfun.user.dto.LoginDTO;
 import com.tzfun.user.dto.RegisterDTO;
+import com.tzfun.user.dto.UserUpdateDTO;
 import com.tzfun.user.entity.Role;
 import com.tzfun.user.entity.User;
 import com.tzfun.user.mapper.UserMapper;
@@ -67,5 +68,17 @@ public class UserService {
         if (jti != null && remainMs > 0) {
             redis.opsForValue().set("jwt:blacklist:" + jti, "1", Duration.ofMillis(remainMs));
         }
+    }
+
+    /** 修改个人资料（姓名/手机号/驾照/身份证/头像）。 */
+    public void updateInfo(Long userId, UserUpdateDTO dto) {
+        User user = new User();
+        user.setId(userId);
+        user.setName(dto.getName());
+        user.setPhone(dto.getPhone());
+        user.setLicenseNo(dto.getLicenseNo());
+        user.setIdcardNo(dto.getIdcardNo());
+        user.setAvatar(dto.getAvatar());
+        userMapper.updateProfile(user);
     }
 }

@@ -4,6 +4,7 @@ import com.tzfun.user.entity.User;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 用户表 Mapper（注解版，由启动类 @MapperScan 扫描）。
@@ -20,4 +21,8 @@ public interface UserMapper {
             "VALUES(#{username}, #{password}, #{role}, #{name}, #{phone}, NOW())")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(User user);
+
+    @Update("UPDATE `user` SET name=#{name}, phone=#{phone}, license_no=#{licenseNo}, " +
+            "idcard_no=#{idcardNo}, avatar=#{avatar} WHERE id=#{id}")
+    int updateProfile(User user);
 }
