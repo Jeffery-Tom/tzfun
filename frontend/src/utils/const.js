@@ -32,3 +32,19 @@ export function fmtMoney(v) {
   if (v === null || v === undefined) return '-'
   return Number(v).toFixed(2)
 }
+
+export const ROLE = {
+  RENTER: { text: '租客', type: 'info' },
+  ADMIN: { text: '管理员', type: 'danger' },
+}
+
+// 时间格式化：兼容字符串 "yyyy-MM-ddTHH:mm:ss" 或数组 [y,m,d,h,mi,s]
+export function formatTime(v) {
+  if (!v) return '-'
+  if (Array.isArray(v)) {
+    const [y, m, d, hh = 0, mi = 0, s = 0] = v
+    const p = (n) => String(n).padStart(2, '0')
+    return `${y}-${p(m)}-${p(d)} ${p(hh)}:${p(mi)}:${p(s)}`
+  }
+  return String(v).replace('T', ' ').slice(0, 19)
+}

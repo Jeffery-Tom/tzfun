@@ -9,7 +9,8 @@ const routes = [
     redirect: '/home',
     children: [
       { path: 'home', name: 'home', component: () => import('../views/home/Home.vue'), meta: { title: '首页' } },
-      // 其余页面（选车/订单/支付/优惠券/个人中心/管理端）随模块补充
+      { path: 'user-center', name: 'userCenter', component: () => import('../views/user/UserCenter.vue'), meta: { title: '个人中心' } },
+      // 其余页面（选车/订单/支付/优惠券/管理端）随模块补充
     ],
   },
 ]

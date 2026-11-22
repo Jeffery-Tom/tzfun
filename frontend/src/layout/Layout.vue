@@ -12,6 +12,7 @@
         </span>
         <template #dropdown>
           <el-dropdown-menu>
+            <el-dropdown-item command="center">个人中心</el-dropdown-item>
             <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -38,7 +39,9 @@ const userStore = useUserStore()
 const activePath = computed(() => route.path)
 
 async function onCommand(cmd) {
-  if (cmd === 'logout') {
+  if (cmd === 'center') {
+    router.push('/user-center')
+  } else if (cmd === 'logout') {
     try {
       await logoutApi()
     } catch (e) {
