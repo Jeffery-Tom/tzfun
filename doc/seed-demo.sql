@@ -8,9 +8,9 @@
 -- ============================================================
 
 -- ---------- 1. 用户（BCrypt 已加密） ----------
-INSERT INTO user(id, username, password, role, name, phone, license_no, idcard_no, avatar, create_time) VALUES
-  (1, 'admin', '$2a$10$1uKkrbLYe4bYXCr16TESVuBqiHSV50qcfj4/FchUhU8GhLE3ZmVeC', 'ADMIN', '系统管理员', '13800000000', '3100000000000000', '310101199001011234', NULL, NOW()),
-  (2, 'zhangsan', '$2a$10$2KgJdvwuotIjSqjsTkVNmuvXKFi2WOlZrAW3.N89mP3Yd1FtweP1q', 'RENTER', '张三', '13900000001', '3100000000000001', '310101199505056789', NULL, NOW())
+INSERT INTO user(username, password, role, name, phone, license_no, idcard_no, avatar, create_time) VALUES
+  ('admin', '$2a$10$1uKkrbLYe4bYXCr16TESVuBqiHSV50qcfj4/FchUhU8GhLE3ZmVeC', 'ADMIN', '系统管理员', '13800000000', '3100000000000000', '310101199001011234', NULL, NOW()),
+  ('zhangsan', '$2a$10$2KgJdvwuotIjSqjsTkVNmuvXKFi2WOlZrAW3.N89mP3Yd1FtweP1q', 'RENTER', '张三', '13900000001', '3100000000000001', '310101199505056789', NULL, NOW())
 ON DUPLICATE KEY UPDATE username = username;
 
 -- ---------- 2. 门店（扩到 4 城市） ----------
@@ -31,7 +31,7 @@ INSERT INTO car_type(id, name, brand, seats, transmission, daily_price, image, c
   (6, '汉兰达 双擎', '丰田', 7, '自动', 450.00, 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80', NOW()),
   (7, '奥迪 A6L', '奥迪', 5, '自动', 800.00, 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80', NOW()),
   (8, '比亚迪 海豚', '比亚迪', 5, '自动', 180.00, 'https://images.unsplash.com/photo-1502009285422-74e42ac2fd68?w=800&q=80', NOW())
-ON DUPLICATE KEY UPDATE name = VALUES(name);
+ON DUPLICATE KEY UPDATE name = VALUES(name), image = VALUES(image);
 
 -- ---------- 4. 车辆（4 门店 × 车型，覆盖 在库/出租中/维护） ----------
 INSERT INTO car(id, store_id, car_type_id, plate_no, status, create_time) VALUES
