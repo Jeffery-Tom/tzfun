@@ -8,6 +8,7 @@ import com.tzfun.user.dto.RegisterDTO;
 import com.tzfun.user.dto.UserUpdateDTO;
 import com.tzfun.user.entity.User;
 import com.tzfun.user.mapper.UserMapper;
+import com.tzfun.user.service.CaptchaService;
 import com.tzfun.user.service.UserService;
 import com.tzfun.user.vo.LoginVO;
 import com.tzfun.user.vo.UserVO;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
  * 用户接口：注册 / 登录 / 当前用户信息 / 修改资料。
  */
@@ -33,6 +36,8 @@ public class UserController {
     private UserService userService;
     @Resource
     private UserMapper userMapper;
+    @Resource
+    private CaptchaService captchaService;
 
     @PostMapping("/register")
     public Result<Void> register(@Valid @RequestBody RegisterDTO dto) {
@@ -70,5 +75,11 @@ public class UserController {
     public Result<Void> updateInfo(@RequestBody UserUpdateDTO dto) {
         userService.updateInfo(UserContext.getUserId(), dto);
         return Result.success();
+    }
+
+    /** 图形验证码。 */
+    @GetMapping("/captcha")
+    public Result<Map<String, String>> captcha() {
+        return Result.success(captchaService.generate());
     }
 }

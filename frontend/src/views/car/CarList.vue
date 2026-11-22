@@ -2,8 +2,13 @@
   <div class="car-list">
     <el-card class="filter-card">
       <el-form inline>
+        <el-form-item label="车型">
+          <el-select v-model="query.carTypeId" placeholder="全部车型" clearable style="width: 180px">
+            <el-option v-for="t in types" :key="t.id" :label="t.name" :value="t.id" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="门店">
-          <el-select v-model="query.storeId" placeholder="选择门店" style="width: 220px">
+          <el-select v-model="query.storeId" placeholder="选择门店" style="width: 200px">
             <el-option v-for="s in stores" :key="s.id" :label="`${s.city} · ${s.name}`" :value="s.id" />
           </el-select>
         </el-form-item>
@@ -23,8 +28,8 @@
       </el-form>
     </el-card>
 
-    <el-empty v-if="!searched" description="选择门店和日期，查询该时段可用车型" />
-    <el-empty v-else-if="!list.length" description="该时段暂无可用车型" />
+    <el-empty v-if="!searched" description="选择车型、门店和日期，查询该时段可用车辆" />
+    <el-empty v-else-if="!list.length" description="该时段暂无可用车辆" />
     <el-row v-else :gutter="16" class="list">
       <el-col v-for="item in list" :key="item.storeId + '-' + item.carTypeId" :xs="24" :sm="12" :md="8" :lg="6">
         <el-card class="car-card" shadow="hover">
@@ -50,21 +55,24 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Picture } from '@element-plus/icons-vue'
 import { storeList, carTypeList, available } from '../../api/car'
 import { fmtMoney } from '../../utils/const'
 
 const router = useRouter()
+const route = useRoute()
 const stores = ref([])
-const typeMap = ref({})
+const types = ref([])
 const dateRange = ref(null)
 const list = ref([])
 const searched = ref(false)
 const loading = ref(false)
-const query = reactive({ storeId: null })
+const query = reactive({ storeId: null, carTypeId: null })
+
+const typeMap = computed(() => Object.fromEntries(types.value.map((t) => [t.id, t])))
 
 function fmtDate(d) {
   const y = d.getFullYear()
@@ -90,6 +98,7 @@ async function search() {
   try {
     list.value = await available({
       storeId: query.storeId,
+      carTypeId: query.carTypeId || undefined,
       start: dateRange.value[0],
       end: dateRange.value[1],
     })
@@ -114,14 +123,16 @@ function book(item) {
 }
 
 onMounted(async () => {
-  // 默认今天到明天
   const today = new Date()
   const tomorrow = new Date(Date.now() + 86400000)
   dateRange.value = [fmtDate(today), fmtDate(tomorrow)]
   try {
     stores.value = await storeList()
-    const types = await carTypeList()
-    typeMap.value = Object.fromEntries(types.map((t) => [t.id, t]))
+    types.value = await carTypeList()
+    // 从首页点车型进入时预选车型
+    if (route.query.carTypeId) {
+      query.carTypeId = Number(route.query.carTypeId)
+    }
   } catch (e) {
     // 错误已由拦截器提示
   }

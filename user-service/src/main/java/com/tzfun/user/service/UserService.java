@@ -32,6 +32,8 @@ public class UserService {
     private JwtUtil jwtUtil;
     @Resource
     private StringRedisTemplate redis;
+    @Resource
+    private CaptchaService captchaService;
 
     public void register(RegisterDTO dto) {
         if (userMapper.selectByUsername(dto.getUsername()) != null) {
@@ -52,6 +54,7 @@ public class UserService {
     }
 
     public LoginVO login(LoginDTO dto) {
+        captchaService.verify(dto.getCaptchaKey(), dto.getCaptchaCode());
         User user = userMapper.selectByUsername(dto.getUsername());
         if (user == null || !passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             throw new CustomException("401", "用户名或密码错误");

@@ -19,3 +19,7 @@ export function getUserInfo() {
 export function updateUserInfo(data) {
   return request.put('/user-service/user/info', data)
 }
+
+export function getCaptcha() {
+  return request.get('/user-service/user/captcha')
+}

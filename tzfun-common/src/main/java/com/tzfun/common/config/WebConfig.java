@@ -22,7 +22,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/**")
                 // login/register/notify 白名单；internal/inventory 为服务间 Feign 接口（无登录态，信任网关/服务间头）
                 // swagger-ui / v3/api-docs / swagger-resources / webjars 为 springdoc-openapi 文档资源，免登录放行
-                .excludePathPatterns("/user/login", "/user/register", "/pay/notify",
+                .excludePathPatterns("/user/login", "/user/register", "/user/captcha", "/pay/notify",
                         "/internal/**", "/inventory/**",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                         "/swagger-resources/**", "/webjars/**");
