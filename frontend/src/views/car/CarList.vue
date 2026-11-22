@@ -51,11 +51,13 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Picture } from '@element-plus/icons-vue'
 import { storeList, carTypeList, available } from '../../api/car'
 import { fmtMoney } from '../../utils/const'
 
+const router = useRouter()
 const stores = ref([])
 const typeMap = ref({})
 const dateRange = ref(null)
@@ -100,7 +102,15 @@ async function search() {
 }
 
 function book(item) {
-  ElMessage.info('下单功能在模块3 开放，敬请期待')
+  router.push({
+    path: '/order/create',
+    query: {
+      storeId: item.storeId,
+      carTypeId: item.carTypeId,
+      start: dateRange.value[0],
+      end: dateRange.value[1],
+    },
+  })
 }
 
 onMounted(async () => {
