@@ -46,24 +46,6 @@ spring:
                 - Path=/payment-service/**
               filters:
                 - StripPrefix=1
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowed-origins:
-              - "http://localhost:5173"
-              - "http://localhost"
-              - "http://127.0.0.1:5173"
-              - "http://127.0.0.1"
-            allowed-methods:
-              - GET
-              - POST
-              - PUT
-              - DELETE
-              - OPTIONS
-            allowed-headers:
-              - "*"
-            allow-credentials: true
-            max-age: 3600
 
 jwt:
   secret: tzfun-jwt-secret-key-please-change-me-32bytes-min
