@@ -1,0 +1,37 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  { path: '/login', name: 'login', component: () => import('../views/Login.vue'), meta: { public: true, title: '登录' } },
+  { path: '/register', name: 'register', component: () => import('../views/Register.vue'), meta: { public: true, title: '注册' } },
+  {
+    path: '/',
+    component: () => import('../layout/Layout.vue'),
+    redirect: '/home',
+    children: [
+      { path: 'home', name: 'home', component: () => import('../views/home/Home.vue'), meta: { title: '首页' } },
+      // 其余页面（选车/订单/支付/优惠券/个人中心/管理端）随模块补充
+    ],
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+// 全局守卫：未登录跳登录页；admin 路由校验角色
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('tzfun_token')
+  if (!to.meta.public && !token) {
+    next('/login')
+    return
+  }
+  if (to.meta.admin && localStorage.getItem('tzfun_role') !== 'ADMIN') {
+    next('/home')
+    return
+  }
+  document.title = (to.meta.title ? to.meta.title + ' - ' : '') + 'TzFun 租车平台'
+  next()
+})
+
+export default router
