@@ -141,7 +141,8 @@ public class SeckillService {
         }
         // 已初始化则跳过 Lua，省掉每次 11-key 脚本往返
         if (!Boolean.TRUE.equals(redis.hasKey(initKey(templateId)))) {
-            initStock(templateId, t.getTotalCount());
+            int remaining = t.getTotalCount() - (t.getClaimedCount() == null ? 0 : t.getClaimedCount());
+            initStock(templateId, Math.max(remaining, 0));
         }
 
         // 按用户 hash 选段，段空则轮询下一段，最多 SEG 次；全空才判售罄
@@ -269,6 +270,7 @@ public class SeckillService {
         m.put("seckill", String.valueOf(t.getSeckill()));
         m.put("status", String.valueOf(t.getStatus()));
         m.put("totalCount", String.valueOf(t.getTotalCount()));
+        m.put("claimedCount", String.valueOf(t.getClaimedCount() == null ? 0 : t.getClaimedCount()));
         m.put("claimStart", t.getClaimStart().toString());
         m.put("claimEnd", t.getClaimEnd().toString());
         redis.opsForHash().putAll(key, m);
@@ -284,6 +286,7 @@ public class SeckillService {
         t.setSeckill(Integer.valueOf(String.valueOf(h.get("seckill"))));
         t.setStatus(Integer.valueOf(String.valueOf(h.get("status"))));
         t.setTotalCount(Integer.valueOf(String.valueOf(h.get("totalCount"))));
+        t.setClaimedCount(h.get("claimedCount") == null ? 0 : Integer.valueOf(String.valueOf(h.get("claimedCount"))));
         t.setClaimStart(LocalDateTime.parse(String.valueOf(h.get("claimStart"))));
         t.setClaimEnd(LocalDateTime.parse(String.valueOf(h.get("claimEnd"))));
         return t;

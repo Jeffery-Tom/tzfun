@@ -85,7 +85,11 @@ VALUES
    '2026-01-01 00:00:00', '2030-01-01 00:00:00', '2026-01-01 00:00:00', '2030-01-01 00:00:00', 0, 1, NOW()),
   (8, '秒杀·满200减100', 'FULL_REDUCTION', 100.00, 200.00, NULL, 10, 0, 1,
    '2026-01-01 00:00:00', '2030-01-01 00:00:00', '2026-01-01 00:00:00', '2030-01-01 00:00:00', 1, 1, NOW())
-ON DUPLICATE KEY UPDATE name = VALUES(name);
+ON DUPLICATE KEY UPDATE name = VALUES(name), type = VALUES(type), value = VALUES(value),
+  min_spend = VALUES(min_spend), max_discount = VALUES(max_discount), total_count = VALUES(total_count),
+  claimed_count = VALUES(claimed_count), per_user_limit = VALUES(per_user_limit),
+  claim_start = VALUES(claim_start), claim_end = VALUES(claim_end),
+  use_start = VALUES(use_start), use_end = VALUES(use_end), seckill = VALUES(seckill), status = VALUES(status);
 
 -- ---------- 6. 示例历史订单（zhangsan 的终态订单，供「我的订单」展示，不占进行中库存） ----------
 INSERT INTO orders
@@ -101,3 +105,14 @@ VALUES
   (4, 'TZ20261020004', 2, 3, 5, 19, '2026-10-20 09:00:00', '2026-10-22 09:00:00', 'SETTLED',
    300.00, 10.00, 290.00, NULL, '车牌:粤A50001 里程:0 油表:满 外观:完好', '里程:150 车损:否 超时费:0.00 额外费:0.00', '2026-10-20 08:50:00', '2026-10-22 10:00:00')
 ON DUPLICATE KEY UPDATE order_no = VALUES(order_no);
+
+-- ---------- 7. 订单防重唯一索引修复（生成列：仅进行中订单参与唯一约束） ----------
+-- 背景：原唯一索引 uk_user_cartype_start(user_id, car_type_id, start_time) 未区分订单状态，
+--       导致订单取消后记录仍占用唯一键、用户无法重新下单（报「请勿重复下单」）。
+-- 方案：加生成列 active_start —— 进行中订单=PENDING/CONFIRMED/IN_USE 时为 start_time，
+--       终态(取消/已结算等)为 NULL（MySQL 唯一索引允许多个 NULL，不参与约束）。
+-- 注意：本段 SQL 非幂等，重复执行会因列/索引已存在而报错，可忽略。
+ALTER TABLE orders ADD COLUMN active_start DATETIME
+  GENERATED ALWAYS AS (CASE WHEN status IN ('PENDING','CONFIRMED','IN_USE') THEN start_time ELSE NULL END) STORED;
+ALTER TABLE orders DROP INDEX uk_user_cartype_start;
+ALTER TABLE orders ADD UNIQUE KEY uk_user_cartype_start (user_id, car_type_id, active_start);
