@@ -63,6 +63,13 @@ public class CarTypeService {
         }
     }
 
+    public void delete(Long id) {
+        UserContext.requireAdmin();
+        if (carTypeMapper.deleteById(id) != 1) {
+            throw new CustomException("404", "车型不存在");
+        }
+    }
+
     public int availableCount(Long storeId, Long carTypeId) {
         return carTypeMapper.countAvailable(storeId, carTypeId);
     }

@@ -50,4 +50,11 @@ public class StoreService {
             throw new CustomException("404", "门店不存在");
         }
     }
+
+    public void delete(Long id) {
+        UserContext.requireAdmin();
+        if (storeMapper.deleteById(id) != 1) {
+            throw new CustomException("404", "门店不存在");
+        }
+    }
 }

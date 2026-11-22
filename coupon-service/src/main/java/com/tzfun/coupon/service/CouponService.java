@@ -1,6 +1,7 @@
 package com.tzfun.coupon.service;
 
 import com.tzfun.common.CustomException;
+import com.tzfun.coupon.dto.CouponTemplateDTO;
 import com.tzfun.coupon.entity.CouponTemplate;
 import com.tzfun.coupon.entity.CouponType;
 import com.tzfun.coupon.entity.UserCoupon;
@@ -117,5 +118,47 @@ public class CouponService {
             throw new CustomException("404", "券模板不存在或已下架");
         }
         seckillService.evictTemplateCache(templateId);
+    }
+
+    public void createTemplate(CouponTemplateDTO dto) {
+        couponTemplateMapper.insert(toEntity(dto));
+    }
+
+    public void updateTemplate(CouponTemplateDTO dto) {
+        if (dto.getId() == null) {
+            throw new CustomException("400", "id 不能为空");
+        }
+        if (couponTemplateMapper.updateById(toEntity(dto)) != 1) {
+            throw new CustomException("404", "券模板不存在");
+        }
+        seckillService.evictTemplateCache(dto.getId());
+    }
+
+    public void deleteTemplate(Long id) {
+        if (couponTemplateMapper.deleteById(id) != 1) {
+            throw new CustomException("404", "券模板不存在");
+        }
+    }
+
+    private CouponTemplate toEntity(CouponTemplateDTO dto) {
+        CouponTemplate t = new CouponTemplate();
+        t.setId(dto.getId());
+        t.setName(dto.getName());
+        t.setType(dto.getType());
+        t.setValue(dto.getValue());
+        t.setMinSpend(dto.getMinSpend() == null ? BigDecimal.ZERO : dto.getMinSpend());
+        t.setMaxDiscount(dto.getMaxDiscount());
+        t.setScopeCity(dto.getScopeCity());
+        t.setScopeStore(dto.getScopeStore());
+        t.setScopeType(dto.getScopeType());
+        t.setTotalCount(dto.getTotalCount());
+        t.setPerUserLimit(dto.getPerUserLimit() == null ? 1 : dto.getPerUserLimit());
+        t.setClaimStart(dto.getClaimStart());
+        t.setClaimEnd(dto.getClaimEnd());
+        t.setUseStart(dto.getUseStart());
+        t.setUseEnd(dto.getUseEnd());
+        t.setSeckill(dto.getSeckill() == null ? 0 : dto.getSeckill());
+        t.setStatus(dto.getStatus() == null ? 1 : dto.getStatus());
+        return t;
     }
 }

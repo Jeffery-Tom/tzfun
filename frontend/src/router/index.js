@@ -16,6 +16,10 @@ const routes = [
       { path: 'coupon', name: 'couponCenter', component: () => import('../views/coupon/CouponCenter.vue'), meta: { title: '领券中心' } },
       { path: 'my-coupons', name: 'myCoupons', component: () => import('../views/coupon/MyCoupons.vue'), meta: { title: '我的卡包' } },
       { path: 'user-center', name: 'userCenter', component: () => import('../views/user/UserCenter.vue'), meta: { title: '个人中心' } },
+      { path: 'admin/store', name: 'adminStore', component: () => import('../views/admin/StoreManage.vue'), meta: { title: '门店管理', admin: true } },
+      { path: 'admin/carType', name: 'adminCarType', component: () => import('../views/admin/CarTypeManage.vue'), meta: { title: '车型管理', admin: true } },
+      { path: 'admin/car', name: 'adminCar', component: () => import('../views/admin/CarManage.vue'), meta: { title: '车辆管理', admin: true } },
+      { path: 'admin/coupon', name: 'adminCoupon', component: () => import('../views/admin/CouponManage.vue'), meta: { title: '券模板管理', admin: true } },
       // 其余页面（选车/订单/支付/优惠券/管理端）随模块补充
     ],
   },

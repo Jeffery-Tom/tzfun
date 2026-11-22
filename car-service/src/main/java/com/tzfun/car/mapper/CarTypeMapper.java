@@ -1,6 +1,7 @@
 package com.tzfun.car.mapper;
 
 import com.tzfun.car.entity.CarType;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
@@ -31,4 +32,7 @@ public interface CarTypeMapper {
 
     @Select("SELECT COUNT(*) FROM car WHERE store_id = #{storeId} AND car_type_id = #{carTypeId} AND status = '在库'")
     int countAvailable(@Param("storeId") Long storeId, @Param("carTypeId") Long carTypeId);
+
+    @Delete("DELETE FROM car_type WHERE id=#{id}")
+    int deleteById(Long id);
 }

@@ -1,6 +1,9 @@
 package com.tzfun.car.mapper;
 
 import com.tzfun.car.entity.Car;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -34,4 +37,16 @@ public interface CarMapper {
     /** 归还：出租中 -> 在库。 */
     @Update("UPDATE car SET status = '在库' WHERE id = #{id}")
     int markAvailable(Long id);
+
+    @Insert("INSERT INTO car(store_id, car_type_id, plate_no, status, create_time) " +
+            "VALUES(#{storeId}, #{carTypeId}, #{plateNo}, #{status}, NOW())")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(Car car);
+
+    @Update("UPDATE car SET store_id=#{storeId}, car_type_id=#{carTypeId}, " +
+            "plate_no=#{plateNo}, status=#{status} WHERE id=#{id}")
+    int updateById(Car car);
+
+    @Delete("DELETE FROM car WHERE id=#{id}")
+    int deleteById(Long id);
 }

@@ -1,6 +1,7 @@
 package com.tzfun.car.mapper;
 
 import com.tzfun.car.entity.Store;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
@@ -30,4 +31,7 @@ public interface StoreMapper {
     @Update("UPDATE store SET name=#{name}, city=#{city}, address=#{address}, " +
             "lng=#{lng}, lat=#{lat} WHERE id=#{id}")
     int updateById(Store store);
+
+    @Delete("DELETE FROM store WHERE id=#{id}")
+    int deleteById(Long id);
 }

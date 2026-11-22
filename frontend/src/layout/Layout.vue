@@ -8,6 +8,13 @@
         <el-menu-item index="/order/list">我的订单</el-menu-item>
         <el-menu-item index="/coupon">领券中心</el-menu-item>
         <el-menu-item index="/my-coupons">我的卡包</el-menu-item>
+        <el-sub-menu v-if="userStore.isAdmin" index="admin">
+          <template #title>管理端</template>
+          <el-menu-item index="/admin/store">门店管理</el-menu-item>
+          <el-menu-item index="/admin/carType">车型管理</el-menu-item>
+          <el-menu-item index="/admin/car">车辆管理</el-menu-item>
+          <el-menu-item index="/admin/coupon">券模板管理</el-menu-item>
+        </el-sub-menu>
       </el-menu>
       <el-dropdown v-if="userStore.isLogin" @command="onCommand">
         <span class="user">
