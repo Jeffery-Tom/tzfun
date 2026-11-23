@@ -2,7 +2,7 @@
   <div class="home">
     <el-carousel :interval="4000" height="360px" class="banner">
       <el-carousel-item v-for="b in banners" :key="b.title">
-        <div class="banner-item" :style="{ backgroundImage: `url(${b.img})` }">
+        <div class="banner-item" :style="{ backgroundImage: `url(${b.img})` }" @click="goBanner(b.link)">
           <div class="banner-text">
             <h2>{{ b.title }}</h2>
             <p>{{ b.desc }}</p>
@@ -44,13 +44,17 @@ const router = useRouter()
 const types = ref([])
 
 const banners = [
-  { title: '新用户立减 100 元', desc: '注册即领券，首单更划算', img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1600&q=80' },
-  { title: '周末出游特惠', desc: 'SUV 车型限时特价', img: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=1600&q=80' },
-  { title: '新能源车型上新', desc: '特斯拉 / 比亚迪到店可租', img: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1600&q=80' },
+  { title: '新用户立减 100 元', desc: '注册即领券，首单更划算', img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1600&q=80', link: '/coupon' },
+  { title: '周末出游特惠', desc: 'SUV 车型限时特价', img: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=1600&q=80', link: '/car' },
+  { title: '新能源车型上新', desc: '特斯拉 / 比亚迪到店可租', img: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1600&q=80', link: '/car' },
 ]
 
+function goBanner(link) {
+  router.push(link)
+}
+
 function goCar(carTypeId) {
-  router.push({ path: '/car', query: { carTypeId } })
+  router.push({ path: '/order/create', query: { carTypeId } })
 }
 
 onMounted(async () => {
@@ -79,6 +83,7 @@ onMounted(async () => {
   background-position: center;
   display: flex;
   align-items: center;
+  cursor: pointer;
 }
 .banner-text {
   margin-left: 60px;

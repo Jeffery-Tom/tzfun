@@ -3,12 +3,12 @@
     <el-card class="filter-card">
       <el-form inline>
         <el-form-item label="车型">
-          <el-select v-model="query.carTypeId" placeholder="全部车型" clearable style="width: 180px">
+          <el-select v-model="query.carTypeId" placeholder="全部车型" clearable style="width: 170px">
             <el-option v-for="t in types" :key="t.id" :label="t.name" :value="t.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="门店">
-          <el-select v-model="query.storeId" placeholder="选择门店" style="width: 200px">
+          <el-select v-model="query.storeId" placeholder="选择门店" style="width: 190px">
             <el-option v-for="s in stores" :key="s.id" :label="`${s.city} · ${s.name}`" :value="s.id" />
           </el-select>
         </el-form-item>
@@ -24,14 +24,16 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :loading="loading" @click="search">查询</el-button>
+          <el-button v-if="searched" @click="reset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
 
-    <el-empty v-if="!searched" description="选择车型、门店和日期，查询该时段可用车辆" />
-    <el-empty v-else-if="!list.length" description="该时段暂无可用车辆" />
+    <div v-if="searched && !displayList.length" class="empty">
+      <el-empty description="该时段暂无可用车辆" />
+    </div>
     <el-row v-else :gutter="16" class="list">
-      <el-col v-for="item in list" :key="item.storeId + '-' + item.carTypeId" :xs="24" :sm="12" :md="8" :lg="6">
+      <el-col v-for="item in displayList" :key="item.carTypeId" :xs="24" :sm="12" :md="8" :lg="6">
         <el-card class="car-card" shadow="hover">
           <el-image :src="typeMap[item.carTypeId]?.image" fit="cover" class="car-img">
             <template #error>
@@ -44,9 +46,9 @@
             <div class="meta">{{ typeMap[item.carTypeId]?.seats || '-' }}座 · {{ typeMap[item.carTypeId]?.transmission || '-' }}</div>
             <div class="bottom">
               <span class="price">¥{{ fmtMoney(item.dailyPrice) }}<span class="unit">/天</span></span>
-              <span class="avail">可租 {{ item.available }} 辆</span>
+              <span v-if="item.available !== null && item.available !== undefined" class="avail">可租 {{ item.available }} 辆</span>
             </div>
-            <el-button type="primary" class="book-btn" @click="book(item)">立即预订</el-button>
+            <el-button type="primary" class="book-btn" @click="book(item)">{{ searched ? '立即预订' : '去下单' }}</el-button>
           </div>
         </el-card>
       </el-col>
@@ -73,6 +75,16 @@ const loading = ref(false)
 const query = reactive({ storeId: null, carTypeId: null })
 
 const typeMap = computed(() => Object.fromEntries(types.value.map((t) => [t.id, t])))
+
+// 未筛选时默认展示全部车型；筛选后展示可用车型
+const displayList = computed(() => {
+  if (!searched.value) {
+    return types.value.map((t) => ({
+      carTypeId: t.id, name: t.name, brand: t.brand, dailyPrice: t.dailyPrice, available: null,
+    }))
+  }
+  return list.value
+})
 
 function fmtDate(d) {
   const y = d.getFullYear()
@@ -110,16 +122,21 @@ async function search() {
   }
 }
 
+function reset() {
+  searched.value = false
+  query.storeId = null
+  query.carTypeId = null
+  list.value = []
+}
+
 function book(item) {
-  router.push({
-    path: '/order/create',
-    query: {
-      storeId: item.storeId,
-      carTypeId: item.carTypeId,
-      start: dateRange.value[0],
-      end: dateRange.value[1],
-    },
-  })
+  const q = { carTypeId: item.carTypeId }
+  if (searched.value) {
+    q.storeId = item.storeId
+    q.start = dateRange.value[0]
+    q.end = dateRange.value[1]
+  }
+  router.push({ path: '/order/create', query: q })
 }
 
 onMounted(async () => {
@@ -146,6 +163,9 @@ onMounted(async () => {
 }
 .filter-card {
   margin-bottom: 16px;
+}
+.empty {
+  margin-top: 40px;
 }
 .list {
   margin-top: 4px;
