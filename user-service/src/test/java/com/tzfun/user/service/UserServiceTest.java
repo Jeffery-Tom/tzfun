@@ -27,6 +27,7 @@ class UserServiceTest {
     @Mock UserMapper userMapper;
     @Mock BCryptPasswordEncoder passwordEncoder;
     @Mock JwtUtil jwtUtil;
+    @Mock CaptchaService captchaService;
     @InjectMocks UserService userService;
 
     @BeforeEach
@@ -45,6 +46,7 @@ class UserServiceTest {
         when(userMapper.selectByUsername("alice")).thenReturn(user);
         when(passwordEncoder.matches("123456", "$2a$encoded")).thenReturn(true);
         when(jwtUtil.generateToken(10L, "RENTER")).thenReturn("token-xyz");
+        doNothing().when(captchaService).verify(anyString(), anyString());
 
         LoginDTO dto = new LoginDTO();
         dto.setUsername("alice");
@@ -60,6 +62,7 @@ class UserServiceTest {
         user.setPassword("$2a$encoded");
         when(userMapper.selectByUsername("alice")).thenReturn(user);
         when(passwordEncoder.matches("wrong", "$2a$encoded")).thenReturn(false);
+        doNothing().when(captchaService).verify(anyString(), anyString());
         LoginDTO dto = new LoginDTO();
         dto.setUsername("alice");
         dto.setPassword("wrong");
